@@ -201,16 +201,23 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="bl-code">Code and data: <a href="https://github.com/Matheart/interpretable-curve-prediction">github.com/Matheart/interpretable-curve-prediction</a></div>
 </div>
 
-<p>Understanding the training dynamics of a model from its training config is notoriously hard. Theory can describe the dynamics in simpler settings. Central flows<sup><a href="#ref1">[1]</a></sup> model the time-averaged path of gradient descent and RMSProp at the edge of stability, and they follow the training of real networks closely. However, they are only derived for deterministic, full-batch optimizers without weight decay, one optimizer at a time. This does not cover the many hyperparameters of a pretraining config.</p>
+<p>A 689-parameter MLP predicts the loss curves of larger held-out Marin models as accurately as TabPFN v3, a pretrained model with 58M weights: its mean absolute error is 0.0271 nats against 0.0273. On StepLaw a 169-parameter MLP reaches 0.0425 against 0.0456. Models this small let us trace which hyperparameters shape each stretch of the training curve.</p>
 
-<p>Recent work treats the question as a prediction problem and fits a black-box model to many past training runs. For example, NCPL<sup><a href="#ref2">[2]</a></sup> fine-tunes Qwen3-1.7B to predict the loss curve from the training config. More recently, Meta Models<sup><a href="#ref3">[3]</a></sup> replaces Qwen with a frozen TabPFN v3, a pretrained tabular model that reads the training runs as context. Both predict the loss curves of larger models held out from training (out of distribution, OOD). Meta Models also shows that TabPFN can track the gradient norm and the parameter norm during training.</p>
+<ul class="points">
+  <li><b>Size.</b> Models with a few hundred to a few thousand parameters match TabPFN v3 on both loss curves with 85,000 to 345,000 times fewer weights (Figure 3).</li>
+  <li><b>Timing.</b> The token budget drives the predicted loss early in training. Within the first fifth of training the peak learning rate takes over, paired with weight decay on Marin and with batch size on StepLaw (Figures 7 and 12).</li>
+  <li><b>Interactions.</b> Terms that couple up to four hyperparameters lower the held-out error about as much as pairs, except on the gradient norm. On StepLaw the pair of learning rate and batch size helps on larger models only when model size enters the same term (Figure 9).</li>
+  <li><b>Benchmark.</b> Most experiments here take under an hour on one RTX A5000 GPU, so the search for small interpretable predictors can serve as a cheap benchmark for automated research agents.</li>
+</ul>
+
+<p>Recent work predicts training curves by fitting a black-box model to many past runs. NCPL<sup><a href="#ref2">[2]</a></sup> fine-tunes Qwen3-1.7B to map a training config to its loss curve. Meta Models<sup><a href="#ref3">[3]</a></sup> replaces Qwen with a frozen TabPFN v3, a pretrained tabular model that takes the training runs as context. Both predict the loss curves of larger models held out from training, which we call out of distribution (OOD). Meta Models also tracks the gradient norm and the parameter norm during training.</p>
 
 <figure>
   <img src="figures/teaser.svg" width="1800" height="720" alt="Schematic: a training config with knobs such as learning rate, batch size, weight decay, warmup, optimizer, model size and tokens goes into a black box, which outputs the training trajectory of loss, accuracy, parameter norm and gradient norm. A magnifying glass over the black box shows which knobs matter early, in the middle and at the end of training." style="border-radius: 6px;">
   <figcaption><b>Figure 1. A prediction model maps the training config to the whole training trajectory, and this blog post attempts to open the black box of the prediction model.</b></figcaption>
 </figure>
 
-<p>However, the prediction model is still a black box with many parameters. This makes it hard to disentangle how each hyperparameter affects the training dynamics: the loss, the parameter norm, the gradient norm and downstream accuracy. This post records our attempt to open the black box. We look for the smallest prediction models that still predict well, and then read what they show along training.</p>
+<p>These predictors have 58M to 1.7B weights. At that size it is hard to see how each hyperparameter shapes the trajectory: the loss, the two norms and downstream accuracy. We look for the smallest models that predict as well and then open them along training.</p>
 
 <figure class="narrow">
   <div id="fig-size"></div>
@@ -420,6 +427,8 @@ ul.points li { margin-bottom: 0.6rem; }
 </ul>
 
 <h2 id="related" data-toc="Related work">Related work</h2>
+
+<p><b>Theory.</b> Theory describes training dynamics in simpler settings. Central flows<sup><a href="#ref1">[1]</a></sup> model the time-averaged path of gradient descent and RMSProp at the edge of stability, and they follow the training of real networks closely. They are derived for deterministic full-batch optimizers without weight decay and treat one optimizer at a time. Most hyperparameters of a pretraining config fall outside that setting.</p>
 
 <p><b>Training dynamics.</b> Understanding training dynamics is a central problem for a science of AI<sup><a href="#ref14">[14]</a></sup>. Qiu et al.<sup><a href="#ref15">[15]</a></sup> find that the loss curves of models of different sizes collapse onto one universal curve when the models are trained compute-optimally. This leaves open how general configurations, away from the compute-optimal one, shape the curve. Answering that matters for understanding how hyperparameters interact, for which the evidence so far is scattered sweeps over two hyperparameters at a time, such as learning rate against batch size<sup><a href="#ref6">[6]</a>, <a href="#ref16">[16]</a></sup>, learning rate against the token budget<sup><a href="#ref17">[17]</a></sup> and weight decay against batch size<sup><a href="#ref18">[18]</a></sup>. NCPL<sup><a href="#ref2">[2]</a></sup> and Meta Models<sup><a href="#ref3">[3]</a></sup> fit black-box models from the configuration to the training curve. Their size and black-box nature make it hard to analyze how each hyperparameter acts. In this blog post we look for much smaller prediction models and read them along training.</p>
 
