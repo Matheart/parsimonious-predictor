@@ -1,4 +1,3 @@
-// Figures for the trajectory sections. Data: window.TRAJ_DATA from data/traj_data.js (built by code/cl_blog_traj_data.py).
 (function () {
   const D = window.TRAJ_DATA;
   if (!D) return;

@@ -9,7 +9,8 @@ The code and data that produce the results are in [interpretable-curve-predictio
 
 ```
 index.html                      the post: styles, text and figure containers
-figs.js, traj.js                draw the interactive figures (Plotly)
+figs.js                         draws Figure 2 and the dark-mode button
+traj.js                         draws the other interactive figures (Plotly)
 data/traj_data.js               numbers behind the data-driven figures
 figures/teaser.svg, .png        teaser figure (the PNG is the link preview image)
 hyperparameter-effects/         companion page that checks hyperparameter effects against the literature
