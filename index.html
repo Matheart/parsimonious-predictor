@@ -208,9 +208,9 @@ ul.points li { margin-bottom: 0.6rem; }
 <p>A 689-parameter MLP predicts the loss curves of larger held-out Marin models as accurately as TabPFN v3, a pretrained model with 58M weights: its mean absolute error over the whole curve is 0.0271 nats against 0.0273. On StepLaw a 169-parameter MLP reaches 0.0425 against 0.0456. Models this small let us trace which hyperparameters shape each stretch of the training curve.</p>
 
 <ul class="points">
-  <li><b>Size.</b> Models with a few hundred to a few thousand parameters match TabPFN v3 on both loss curves with 85,000 to 345,000 times fewer weights (Figure 3).</li>
+  <li><b>Size.</b> Models with a few hundred to a few thousand parameters match TabPFN v3 on both loss curves with 85,000 to 345,000 times fewer weights. Adding the config to a law in model size and tokens cuts the error 2.7 to 3.1 times (Figure 3).</li>
+  <li><b>Coupling.</b> All four model families single out the learning rate with weight decay on Marin and with batch size on StepLaw. On larger models this coupling helps only together with model size (Figure 9).</li>
   <li><b>Timing.</b> The token budget drives the predicted loss early in training. Within the first fifth of training the peak learning rate takes over, paired with weight decay on Marin and with batch size on StepLaw (Figures 7 and 12).</li>
-  <li><b>Interactions.</b> Terms that couple up to four hyperparameters lower the held-out error about as much as pairs, except on the gradient norm. On StepLaw the pair of learning rate and batch size helps on larger models only when model size enters the same term (Figure 9).</li>
   <li><b>Benchmark.</b> Most experiments here take under an hour on one RTX A5000 GPU, so the search for small interpretable predictors can serve as a cheap benchmark for automated research agents.</li>
 </ul>
 
@@ -232,6 +232,8 @@ ul.points li { margin-bottom: 0.6rem; }
 <h2 id="search" data-toc="How small?">How small can the predictor be?</h2>
 
 <p>A few hundred to a few thousand fitted parameters are enough to match TabPFN v3 on both loss curves (Figure 3). On Marin only the MLP gets there. On StepLaw the RFM and boosted trees also match it. The splines are interpretable term by term, and their best error stays 21% above TabPFN v3 on Marin and 1.8 times above it on StepLaw. The spline section shows which interaction terms the additive model is missing.</p>
+
+<p>A small model suffices because most of the curve is shared across runs. On Marin the training fraction alone explains 75% of the variance of the residual (see the boosted trees). A parametric law in model size and tokens reaches a whole-curve error of 0.073 on Marin and 0.131 on StepLaw. Adding the config inputs cuts that error 2.7 times on Marin and 3.1 times on StepLaw. A few hundred parameters are enough to fit this correction.</p>
 
 <p>We use two public sets of runs, Marin and StepLaw, with the split of both prior works<sup><a href="#ref2">[2]</a>, <a href="#ref3">[3]</a></sup>. Marin is an open-source project that releases its pretraining runs, code and results<sup><a href="#ref4">[4]</a></sup>, and we select the subset of Marin runs from the optimizer study of Wen et al.<sup><a href="#ref5">[5]</a></sup>. StepLaw is a sweep over learning rate and batch size<sup><a href="#ref6">[6]</a></sup>.</p>
 
