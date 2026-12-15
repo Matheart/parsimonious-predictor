@@ -168,7 +168,8 @@ pre.algo code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
 .cite-box pre { margin: 0; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
 .copy-btn { position: absolute; top: 0.6rem; right: 0.6rem; font-family: var(--font-small); font-size: 0.8rem; padding: 0.2rem 0.6rem; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 4px; cursor: pointer; }
 ul.points { padding-left: 1.2rem; }
-details.fold { font-family: var(--font-small); font-size: 0.88rem; line-height: 1.5; color: var(--muted); margin: -1.2rem auto 1.8rem; }
+details.fold { font-family: var(--font-small); font-size: 0.88rem; line-height: 1.5; color: var(--muted); margin: 0 auto 1.2rem; }
+figure + details.fold { margin-top: -1.2rem; margin-bottom: 1.8rem; }
 details.fold summary { cursor: pointer; color: var(--fg); }
 details.fold p { margin: 0.4rem 0 0; }
 ul.points li { margin-bottom: 0.6rem; }
@@ -336,9 +337,10 @@ ul.points li { margin-bottom: 0.6rem; }
   <figcaption><b>Figure 6. The MLP maps a config and a training fraction to the residual.</b> A larger held-out model enters as the largest training model, so its scale dependence beyond that range comes from the Chinchilla term.</figcaption>
 </figure>
 
-<p>We read the MLP with SHAP<sup><a href="#ref9">[9]</a></sup>, which splits one prediction \(f(x, t)\) for a config \(x\) with \(d\) inputs into a contribution \(\phi_j\) from each input \(j\). The contribution is the Shapley value: the change of the prediction when input \(j\) is revealed, averaged over all orders in which the inputs can be revealed,</p>
+<p>We read the MLP with SHAP<sup><a href="#ref9">[9]</a></sup>, which splits one prediction \(f(x, t)\) for a config \(x\) with \(d\) inputs into a contribution \(\phi_j\) from each input \(j\). The contributions add up to the prediction minus the average prediction.</p>
+<details class="fold"><summary>The Shapley value</summary><p>The contribution is the Shapley value: the change of the prediction when input \(j\) is revealed, averaged over all orders in which the inputs can be revealed,</p>
 <div class="eq">\[ \phi_j(x, t) = \sum_{S \subseteq \{1, \dots, d\} \setminus \{j\}} \frac{|S|!\,(d-|S|-1)!}{d!} \Bigl[ v_{x,t}(S \cup \{j\}) - v_{x,t}(S) \Bigr], \qquad v_{x,t}(S) = \mathbb{E}_{z}\bigl[ f(x_S, z_{\bar S}, t) \bigr], \]</div>
-<p>where \(x_S\) takes the inputs in \(S\) from \(x\) and the rest from a training config \(z\). The contributions add up to the prediction minus the average prediction, \(\sum_j \phi_j(x, t) = f(x, t) - \mathbb{E}_z f(z, t)\).</p>
+<p>where \(x_S\) takes the inputs in \(S\) from \(x\) and the rest from a training config \(z\). The contributions add up to the prediction minus the average prediction, \(\sum_j \phi_j(x, t) = f(x, t) - \mathbb{E}_z f(z, t)\).</p></details>
 
 <p>To see how the attribution changes during training, we fit the MLP once on all points of all training curves. We then set the training fraction of every run to the same value \(t\), for 40 values of \(t\) between 1% and 100% of training, and compute the contributions for 150 training runs. The <em>share</em> of knob \(j\) at \(t\) is the average size of its contribution over the \(n = 150\) runs, divided by the sum over all inputs,</p>
 <div class="eq">\[ s_j(t) = \frac{\sum_{i=1}^{n} |\phi_j(x_i, t)|}{\sum_{k=1}^{d} \sum_{i=1}^{n} |\phi_k(x_i, t)|}, \]</div>
@@ -407,7 +409,7 @@ ul.points li { margin-bottom: 0.6rem; }
 
 <p>The RFM<sup><a href="#ref8">[8]</a></sup> predicts a run from its similarity to stored training runs, the <em>centres</em>. Similarity uses a learned metric \(M\): the distance between inputs \(z\) and \(c\) is \(d(z, c) = \sqrt{(z-c)^{\top} M (z-c)}\). The RFM sets \(M\), over several rounds, to the average gradient outer product (AGOP) of the fitted model, so the input directions along which the prediction changes quickly count most (Figure 11).</p>
 
-<p>We fit the RFM with a Laplace kernel \(k(z, c) = \exp(-d(z, c)/10)\) on 1,000 to 4,000 centres, which are training rows drawn at random, with the size chosen by the error on held-out runs at the training sizes. Fitting starts from \(M = I\) and alternates two steps for five rounds. With \(M\) fixed, the height of each centre's kernel comes from ridge regression with penalty 0.001. With the heights fixed, \(M\) is set to the AGOP of the fitted model at the centres, scaled so that its trace equals the number of inputs. We keep the round with the lowest error on 10% of the centres held out.</p>
+<details class="fold"><summary>How we fit the RFM</summary><p>We fit the RFM with a Laplace kernel \(k(z, c) = \exp(-d(z, c)/10)\) on 1,000 to 4,000 centres, which are training rows drawn at random, with the size chosen by the error on held-out runs at the training sizes. Fitting starts from \(M = I\) and alternates two steps for five rounds. With \(M\) fixed, the height of each centre's kernel comes from ridge regression with penalty 0.001. With the heights fixed, \(M\) is set to the AGOP of the fitted model at the centres, scaled so that its trace equals the number of inputs. We keep the round with the lowest error on 10% of the centres held out.</p></details>
 
 <figure>
   <div class="two-eq">
@@ -417,7 +419,8 @@ ul.points li { margin-bottom: 0.6rem; }
 </figure>
 <details class="fold"><summary>Figure 11 details</summary><p>Left: \(M = I\). Right: the learned \(M\) of a StepLaw RFM with 4,000 centres, restricted to these two inputs, with its eigenvectors as arrows.</p></details>
 
-<p>To read the RFM along training we proceed as for the MLP. At each of the 40 training fractions \(t\), we set every training run to \(t\) and compute the AGOP of the fitted model over those runs. Its top eigenvector is the combination of knobs along which the prediction changes most at that point (Figure 12). An eigenvector has no fixed sign, so only the relative signs of its weights carry meaning. Knobs with opposite signs move the prediction the same way when one is raised and the other lowered. On StepLaw, for example, the learning rate has a positive weight and the batch size a negative one, so raising the learning rate and lowering the batch size change the prediction in the same direction. We fix the overall sign so that the direction changes smoothly over training.</p>
+<p>To read the RFM along training we proceed as for the MLP. At each of the 40 training fractions \(t\), we set every training run to \(t\) and compute the AGOP of the fitted model over those runs. Its top eigenvector is the combination of knobs along which the prediction changes most at that point (Figure 12).</p>
+<details class="fold"><summary>The sign of an eigenvector</summary><p>An eigenvector has no fixed sign, so only the relative signs of its weights carry meaning. Knobs with opposite signs move the prediction the same way when one is raised and the other lowered. On StepLaw, for example, the learning rate has a positive weight and the batch size a negative one, so raising the learning rate and lowering the batch size change the prediction in the same direction. We fix the overall sign so that the direction changes smoothly over training.</p></details>
 
 <figure>
   <div class="controls" id="ctl-agop" role="group" aria-label="Target"></div>
