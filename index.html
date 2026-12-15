@@ -432,7 +432,13 @@ ul.points li { margin-bottom: 0.6rem; }
 </figure>
 <details class="fold"><summary>Figure 12 details</summary><p>The eigenvector is computed as described in the text. Press play to run through training, or drag the slider. Whiskers are 90% intervals from resampling the training runs.</p></details>
 
-<p>Early in training the prediction moves mostly with tokens and warmup. Within the first fifth of training, the main direction on StepLaw turns to raising the learning rate and lowering the batch size, roughly along their ratio, and on Marin it turns to weight decay and the learning rate. On Marin the trees in Figure 10 ask about the same pair together more often than any other. In the spline test both couplings help on larger models only when model size enters the same term: the learning rate with weight decay on Marin, and the learning rate with batch size on StepLaw.</p>
+<p>Early in training the prediction moves mostly with tokens and warmup. Within the first fifth of training, the main direction on StepLaw turns to raising the learning rate and lowering the batch size, roughly along their ratio, and on Marin it turns to weight decay and the learning rate.</p>
+
+<h2 id="agree" data-toc="Where the methods agree">Where the methods agree</h2>
+
+<p>All four model families single out the same coupling on each set: the learning rate with weight decay on Marin and the learning rate with batch size on StepLaw. On Marin the MLP's SHAP shares put the learning rate and weight decay on top after about 15% of training (Figure 7). The later boosted trees split on this pair together more often than on any other (Figure 10). The RFM's main direction combines the same pair (Figure 12). On StepLaw the RFM's main direction pairs the learning rate with batch size instead. The families fit the runs in unrelated ways, so the agreement reflects the runs rather than any one method.</p>
+
+<p>The spline terms show that this coupling shifts with model size. On Marin adding the term LR &times; WD &times; size lowers the held-out error of the additive spline model by 7%, more than any pair. On StepLaw adding LR &times; batch &times; size lowers it by 8%. A sweep over the learning rate and weight decay therefore has to span model sizes, as Step Law does for the learning rate and batch size<sup><a href="#ref6">[6]</a></sup>.</p>
 
 <h2 id="autoresearch" data-toc="Autoresearch benchmark">An autoresearch benchmark</h2>
 
