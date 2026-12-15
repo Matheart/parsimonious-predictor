@@ -168,6 +168,9 @@ pre.algo code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
 .cite-box pre { margin: 0; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
 .copy-btn { position: absolute; top: 0.6rem; right: 0.6rem; font-family: var(--font-small); font-size: 0.8rem; padding: 0.2rem 0.6rem; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 4px; cursor: pointer; }
 ul.points { padding-left: 1.2rem; }
+details.fold { font-family: var(--font-small); font-size: 0.88rem; line-height: 1.5; color: var(--muted); margin: -1.2rem auto 1.8rem; }
+details.fold summary { cursor: pointer; color: var(--fg); }
+details.fold p { margin: 0.4rem 0 0; }
 ul.points li { margin-bottom: 0.6rem; }
 @media (max-width: 520px) {
   body { font-size: 1rem; padding-block: 1rem 3rem; }
@@ -264,7 +267,7 @@ ul.points li { margin-bottom: 0.6rem; }
     </tbody>
   </table>
   </div>
-  <figcaption><b>Table 1. Marin varies the optimizer and its settings, and StepLaw varies the learning rate and batch size over many model sizes and token budgets.</b> The inputs of the prediction models and their range in the runs as NCPL released them. ID runs are held-out groups of runs at the training sizes.</figcaption>
+  <figcaption><b>Table 1. Marin varies the optimizer and its settings, and StepLaw varies the learning rate and batch size over many model sizes and token budgets.</b> ID runs are held-out groups of runs at the training sizes.</figcaption>
 </figure>
 
 <p>Similar to prior work, we predict the <em>residual</em>: the measured loss minus a Chinchilla law of model size and the run's total tokens. The Chinchilla term is the same at every point of a run, so the residual holds all of the change of the loss during training. Errors are mean absolute errors (MAE) in nats of loss.</p>
@@ -277,8 +280,9 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="controls" id="ctl-students" role="group" aria-label="Target"></div>
   <div class="controls" id="ctl-students-metric" role="group" aria-label="Error"></div>
   <div class="plot tall" id="fig-students"></div>
-  <figcaption><b>Figure 3. Small models with a few hundred to a few thousand parameters reach the error of TabPFN v3 on both loss curves and come within 0.2 points of it on downstream accuracy.</b> OOD MAE against the number of fitted parameters, both on log scale, for each family fitted to the measured values (MLPs and RFMs averaged over two or three training seeds, with the seed range as a whisker). The squares are TabPFN checkpoints and the dashed line is TabPFN v3. On the loss, the dotted red line is a parametric baseline that uses no config input besides model size and tokens, and the dash-dot line is NCPL's fine-tuned Qwen3-1.7B as reported. On accuracy, the error is over the held-out DataDecide groups, and the dash-dot line is the TabPFN error reported by Meta Models. The arrow points where the search should go.</figcaption>
+  <figcaption><b>Figure 3. Small models with a few hundred to a few thousand parameters reach the error of TabPFN v3 on both loss curves.</b> OOD mean absolute error against the number of fitted parameters, with TabPFN checkpoints as squares and TabPFN v3 as the dashed line.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 3 details</summary><p>Both axes are on log scale. Each family is fitted to the measured values. MLPs and RFMs are averaged over two or three training seeds, with the seed range as a whisker.</p><p>On the loss, the dotted red line is a parametric baseline that uses no config input besides model size and tokens, and the dash-dot line is NCPL's fine-tuned Qwen3-1.7B as reported. On accuracy, the error is over the held-out DataDecide groups of the next section, and the dash-dot line is the TabPFN error reported by Meta Models. The arrow points where the search should go.</p></details>
 
 <h2 id="norms" data-toc="Norms and accuracy">Norms and downstream accuracy</h2>
 
@@ -288,8 +292,9 @@ ul.points li { margin-bottom: 0.6rem; }
 
 <figure>
   <div class="plot short" id="fig-normerr"></div>
-  <figcaption><b>Figure 4. Every family except the splines fits both norm curves better than TabPFN v3.</b> MAE over the whole norm curve, in log10 units, on the held-out Marin runs, for the size of each family with the lowest error on held-out runs at the training sizes. MLP bars average two seeds and RFM bars three, with the range as a whisker.</figcaption>
+  <figcaption><b>Figure 4. Every family except the splines fits both norm curves better than TabPFN v3.</b> Mean absolute error over the whole norm curve on the held-out Marin runs, in log10 units.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 4 details</summary><p>Each family is shown at the size with the lowest error on held-out runs at the training sizes. MLP bars average two seeds and RFM bars three, with the range as a whisker.</p></details>
 
 <figure>
   <div class="controls"><label for="sel-cur-run">run in (a) and (b)</label><select id="sel-cur-run"></select></div>
@@ -299,8 +304,9 @@ ul.points li { margin-bottom: 0.6rem; }
     <div><div class="panel-title">c&nbsp; Downstream accuracy</div><div class="plot dyn" id="fig-cur-acc"></div></div>
   </div>
   <div class="dyn-legend" id="cur-legend"></div>
-  <figcaption><b>Figure 5. TabPFN and the MLP predict the accuracy of the larger DataDecide models within about one point, and all models follow the norm curves but often miss their level.</b> (a, b) Measured parameter and gradient norm during training for one run, on log axes, with the predictions of each model of Figure 4. (c) Each point is a held-out DataDecide group of one size and data recipe (circles: 750M, diamonds: 1B): its ten-task OLMES accuracy at the last available evaluation against the prediction, averaged over the group's runs and the model seeds. The dotted line is perfect prediction, and the dashed line marks the highest accuracy among the training runs. The menu holds Marin runs at the training sizes (in distribution) and larger held-out runs. The legend gives each model's accuracy MAE in percentage points.</figcaption>
+  <figcaption><b>Figure 5. TabPFN and the MLP predict the accuracy of the larger DataDecide models within about one point, and all models follow the norm curves but often miss their level.</b> Panels a and b follow one run, and panel c shows held-out DataDecide groups.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 5 details</summary><p>(a, b) Measured parameter and gradient norm during training for one run, on log axes, with the predictions of each model of Figure 4. The drop-down list holds Marin runs at the training sizes (in distribution) and larger held-out runs.</p><p>(c) Each point is a held-out DataDecide group of one size and data recipe (circles: 750M, diamonds: 1B): its ten-task OLMES accuracy at the last available evaluation against the prediction, averaged over the group's runs and the model seeds. The dotted line is perfect prediction, and the dashed line marks the highest accuracy among the training runs. The legend gives each model's accuracy MAE in percentage points.</p></details>
 
 <p>As the Meta Models paper also reports, none of the models captures the norms perfectly, and they often miss the level of a run. All of them follow the trend, though: the parameter norm rises until about mid-training and then falls a little, and the gradient norm falls early in training and then rises (Figure 5).</p>
 
@@ -327,7 +333,7 @@ ul.points li { margin-bottom: 0.6rem; }
     <text class="dg-small" x="606" y="160">= predicted loss</text>
     <defs><marker id="dg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="dg-head"/></marker></defs>
   </svg>
-  <figcaption><b>Figure 6. The MLP maps a config and a training fraction to the residual.</b> Inputs outside the training range enter as the nearest training value, so a larger held-out model enters as the largest training model, and its scale dependence beyond the training range comes from the Chinchilla term.</figcaption>
+  <figcaption><b>Figure 6. The MLP maps a config and a training fraction to the residual.</b> A larger held-out model enters as the largest training model, so its scale dependence beyond that range comes from the Chinchilla term.</figcaption>
 </figure>
 
 <p>We read the MLP with SHAP<sup><a href="#ref9">[9]</a></sup>, which splits one prediction \(f(x, t)\) for a config \(x\) with \(d\) inputs into a contribution \(\phi_j\) from each input \(j\). The contribution is the Shapley value: the change of the prediction when input \(j\) is revealed, averaged over all orders in which the inputs can be revealed,</p>
@@ -341,8 +347,9 @@ ul.points li { margin-bottom: 0.6rem; }
 <figure>
   <div class="controls" id="ctl-mlp" role="group" aria-label="Target"></div>
   <div class="plot" id="fig-mlp"></div>
-  <figcaption><b>Figure 7. In a small MLP, the token budget drives the prediction early in training and the learning rate later.</b> Share of the MLP's prediction explained by each knob at each training fraction, computed as described in the text. Knobs are drawn in order of size until the remaining inputs, summed in the dashed line, fall below the largest curve. Bands are 90% bootstrap intervals over the 150 explained runs. Each curve starts at the earliest point that the training runs cover. The buttons switch the predicted quantity.</figcaption>
+  <figcaption><b>Figure 7. In a small MLP, the token budget drives the prediction early in training and the learning rate later.</b> Share of the MLP's prediction explained by each knob at each training fraction, computed as described in the text.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 7 details</summary><p>Knobs are drawn in order of size until the remaining inputs, summed in the dashed line, fall below the largest curve. Bands are 90% bootstrap intervals over the 150 explained runs. Each curve starts at the earliest point that the training runs cover. The buttons switch the predicted quantity.</p></details>
 
 <p>On both loss curves the prediction moves from one knob to another during training. On the Marin loss the <span class="kn"><i style="background:#0F4D92"></i>token budget</span> drives the prediction early, partly because at the same training fraction a longer run has seen more tokens. From about 15% of training on, the <span class="kn"><i style="background:#B64342"></i>peak learning rate</span> and <span class="kn"><i style="background:#C9A100"></i>weight decay</span> take over, and the learning rate stays the largest knob until the end. StepLaw shows the same move: the token budget fades early, the learning rate peaks about a third of the way through training, and the <span class="kn"><i style="background:#4E9A4E"></i>batch size</span> peaks about halfway.</p>
 
@@ -359,16 +366,18 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="four">
     <div class="plot illus" id="si-0"></div><div class="plot illus" id="si-1"></div><div class="plot illus" id="si-2"></div><div class="plot illus wide" id="si-3"></div>
   </div>
-  <figcaption><b>Figure 8. The spline model reads one curve per knob at the run's config and adds the readings, and the curves move during training.</b> Three of the 18 curves of the spline model of the Marin loss, at the point of training chosen by the buttons, each centred to mean 0 over the training runs. The red dot is the reading for one AdamW run (135M parameters, 10.7B tokens, peak LR 0.008, weight decay 0.1, warmup over 10% of training). The last panel starts at the mean residual, adds the three readings and the other 15, and ends at the predicted residual.</figcaption>
+  <figcaption><b>Figure 8. The spline model reads one curve per knob at the run's config and adds the readings, and the curves move during training.</b> The red dot marks one AdamW run, and the last panel sums its terms into the predicted residual.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 8 details</summary><p>Three of the 18 curves of the spline model of the Marin loss, at the point of training chosen by the buttons, each centred to mean 0 over the training runs. The red dot is the reading for one AdamW run (135M parameters, 10.7B tokens, peak LR 0.008, weight decay 0.1, warmup over 10% of training). The last panel starts at the mean residual, adds the three readings and the other 15, and ends at the predicted residual.</p></details>
 
 <p>The model can be read exactly, but it has no interactions. We add one interaction term at a time, a product of the same basis functions over a group of two, three or four knobs, to probe whether that higher-order term takes part in shaping the loss trajectory, by measuring how it changes the error on the larger held-out models. For comparison, we also measure each knob's own term, by adding it back to the additive model without it.</p>
 
 <figure>
   <div class="controls" id="ctl-terms" role="group" aria-label="Target"></div>
   <div class="plot tall" id="fig-terms"></div>
-  <figcaption><b>Figure 9. Except on the gradient norm, terms of three or four knobs lower the held-out error about as much as pairs.</b> Change in held-out error over the whole curve when one term is added to the spline model, for the six best terms of one, two, three and four knobs. For one knob, the term is added back to the additive model without it. Bars are 90% intervals over groups of held-out runs. LR is the peak learning rate and WD the weight decay.</figcaption>
+  <figcaption><b>Figure 9. Except on the gradient norm, terms of three or four knobs lower the held-out error about as much as pairs.</b> Change in held-out error over the whole curve when one term is added to the spline model.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 9 details</summary><p>The panels show the six best terms of one, two, three and four knobs. For one knob, the term is added back to the additive model without it. Bars are 90% intervals over groups of held-out runs. LR is the peak learning rate and WD the weight decay.</p></details>
 
 <p>Except for the gradient norm, interactions of three or four knobs lower the held-out error about as much as pairs: more on the parameter norm, about the same on the Marin loss and accuracy, and about two thirds as much on StepLaw. Higher-order interactions therefore still matter on the larger models. On the gradient norm the best pair, the optimizer type with beta2, does clearly better than any larger group, partly because beta2 is not a candidate in the larger groups. A knob's own term is larger than any interaction on the Marin loss and accuracy, about as large as the best pairs on StepLaw, and smaller than the best interactions on both norms.</p>
 
@@ -388,8 +397,9 @@ ul.points li { margin-bottom: 0.6rem; }
   </div>
   <div class="panel-title" id="tree-title"></div>
   <div class="tree-scroll"><svg id="tree-one" class="tree-svg" viewBox="0 0 900 340" role="img" aria-label="One tree with the selected run's path"></svg></div>
-  <figcaption><b>Figure 10. Boosting fits the average curve first and then the config, mostly the learning rate and weight decay.</b> Top: each bar is one tree in the order boosting added it. Its height is the tree's average correction: the size of the leaf value it adds, averaged over all training rows (loss). The colour is the input group with the most split gain after the training fraction, or grey when the training fraction carries at least 80% of the split gain. Click a bar to draw that tree. Bottom: the tree, with the left branch for yes and the leaf values in loss. The red path is the chosen run at the chosen point of training.</figcaption>
+  <figcaption><b>Figure 10. Boosting fits the average curve first and then the config, mostly the learning rate and weight decay.</b> Each bar above is one tree in boosting order, and clicking a bar draws that tree below.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 10 details</summary><p>Top: each bar is one tree in the order boosting added it. Its height is the tree's average correction: the size of the leaf value it adds, averaged over all training rows (loss). The colour is the input group with the most split gain after the training fraction, or grey when the training fraction carries at least 80% of the split gain.</p><p>Bottom: the tree, with the left branch for yes and the leaf values in loss. The red path is the chosen run at the chosen point of training.</p></details>
 
 <p>The first trees make the largest corrections, and they ask almost only about the training fraction and warmup (the grey bars in Figure 10). Boosting fits each tree to what the earlier trees still miss, so the first trees take the largest source of variation in the target. That source is time: the training fraction alone explains 75% of the variance of the residual across the training rows, because the residual of every run falls during training (Figure 8). Once the trees have fitted this average curve, what remains depends on the config, and most of the later, smaller corrections come from trees led by the learning rate and weight decay.</p>
 
@@ -403,8 +413,9 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="two-eq">
     <div class="plot square-ish" id="rfm-eye"></div><div class="plot square-ish" id="rfm-learned"></div>
   </div>
-  <figcaption><b>Figure 11. The learned metric stretches the RFM's kernel along the direction where the prediction changes least, raising learning rate and batch size together.</b> Contours of the distance d from one centre, for StepLaw runs in standardized log10 learning rate and batch size. Left: \(M = I\). Right: the learned \(M\) of a StepLaw RFM with 4,000 centres, restricted to these two inputs, with its eigenvectors as arrows.</figcaption>
+  <figcaption><b>Figure 11. The learned metric stretches the RFM's kernel along the direction where the prediction changes least, raising learning rate and batch size together.</b> Contours of the distance d from one centre, for StepLaw runs in standardized log10 learning rate and batch size.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 11 details</summary><p>Left: \(M = I\). Right: the learned \(M\) of a StepLaw RFM with 4,000 centres, restricted to these two inputs, with its eigenvectors as arrows.</p></details>
 
 <p>To read the RFM along training we proceed as for the MLP. At each of the 40 training fractions \(t\), we set every training run to \(t\) and compute the AGOP of the fitted model over those runs. Its top eigenvector is the combination of knobs along which the prediction changes most at that point (Figure 12). An eigenvector has no fixed sign, so only the relative signs of its weights carry meaning. Knobs with opposite signs move the prediction the same way when one is raised and the other lowered. On StepLaw, for example, the learning rate has a positive weight and the batch size a negative one, so raising the learning rate and lowering the batch size change the prediction in the same direction. We fix the overall sign so that the direction changes smoothly over training.</p>
 
@@ -412,8 +423,9 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="controls" id="ctl-agop" role="group" aria-label="Target"></div>
   <div class="controls"><button type="button" id="agop-play">Play</button><label for="agop-t">training fraction</label><input type="range" id="agop-t" min="0" max="1" step="1" value="0"><label id="agop-tl"></label></div>
   <div class="plot" id="fig-agop"></div>
-  <figcaption><b>Figure 12. On both loss curves, the RFM's main direction turns from tokens and warmup to the learning rate within the first fifth of training, paired with batch size on StepLaw and with weight decay on Marin.</b> Weight of the five largest knobs in the top eigenvector of the AGOP, computed as described in the text. Press play to run through training, or drag the slider. Whiskers are 90% intervals from resampling the training runs.</figcaption>
+  <figcaption><b>Figure 12. On both loss curves, the RFM's main direction turns from tokens and warmup to the learning rate within the first fifth of training, paired with batch size on StepLaw and with weight decay on Marin.</b> Weight of the five largest knobs in the top eigenvector of the AGOP.</figcaption>
 </figure>
+<details class="fold"><summary>Figure 12 details</summary><p>The eigenvector is computed as described in the text. Press play to run through training, or drag the slider. Whiskers are 90% intervals from resampling the training runs.</p></details>
 
 <p>Early in training the prediction moves mostly with tokens and warmup. Within the first fifth of training, the main direction on StepLaw turns to raising the learning rate and lowering the batch size, roughly along their ratio, and on Marin it turns to weight decay and the learning rate. On Marin the trees in Figure 10 ask about the same pair together more often than any other. In the spline test both couplings help on larger models only when model size enters the same term: the learning rate with weight decay on Marin, and the learning rate with batch size on StepLaw.</p>
 
@@ -499,8 +511,9 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="controls" id="ctl-appendix" role="group" aria-label="Set of runs"></div>
   <div class="controls" id="ctl-appendix-metric" role="group" aria-label="Target"></div>
   <div class="plot" id="fig-appendix"></div>
-  <figcaption><b>Figure A1. Small models beat TabPFN on Porian et al., TabPFN stays ahead on DataDecide, and the two are level on (Mis)Fitting.</b> OOD MAE against the number of parameters, both on log scale, for model families fitted to the measured losses (MLPs averaged over two training seeds). The dashed line is TabPFN v3. The buttons switch the set of runs and the target.</figcaption>
+  <figcaption><b>Figure A1. Small models beat TabPFN on Porian et al., TabPFN stays ahead on DataDecide, and the two are level on (Mis)Fitting.</b> OOD mean absolute error against the number of parameters, with TabPFN v3 as the dashed line.</figcaption>
 </figure>
+<details class="fold"><summary>Figure A1 details</summary><p>Both axes are on log scale. The model families are fitted to the measured losses, and MLPs are averaged over two training seeds. The buttons switch the set of runs and the target.</p></details>
 
 <p>On Porian et al. MLPs with 5,000 to 18,000 parameters reach a curve error of 0.061 to 0.068, against 0.091 for TabPFN v3. On DataDecide TabPFN stays ahead, at 0.018 against 0.026 for the best boosted trees. On (Mis)Fitting the best MLP and TabPFN are level on both the curve and the final loss. The splines fall far behind on Porian et al. and (Mis)Fitting.</p>
 
