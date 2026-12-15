@@ -201,7 +201,7 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="bl-code">Code and data: <a href="https://github.com/Matheart/interpretable-curve-prediction">github.com/Matheart/interpretable-curve-prediction</a></div>
 </div>
 
-<p>A 689-parameter MLP predicts the loss curves of larger held-out Marin models as accurately as TabPFN v3, a pretrained model with 58M weights: its mean absolute error is 0.0271 nats against 0.0273. On StepLaw a 169-parameter MLP reaches 0.0425 against 0.0456. Models this small let us trace which hyperparameters shape each stretch of the training curve.</p>
+<p>A 689-parameter MLP predicts the loss curves of larger held-out Marin models as accurately as TabPFN v3, a pretrained model with 58M weights: its mean absolute error over the whole curve is 0.0271 nats against 0.0273. On StepLaw a 169-parameter MLP reaches 0.0425 against 0.0456. Models this small let us trace which hyperparameters shape each stretch of the training curve.</p>
 
 <ul class="points">
   <li><b>Size.</b> Models with a few hundred to a few thousand parameters match TabPFN v3 on both loss curves with 85,000 to 345,000 times fewer weights (Figure 3).</li>
@@ -225,9 +225,13 @@ ul.points li { margin-bottom: 0.6rem; }
   <figcaption><b>Figure 2. The prediction model is still large. How small can it get?</b> Meta Models does not state a size, so 58M is our count for the default TabPFN v3 checkpoint.</figcaption>
 </figure>
 
-<h2 id="search" data-toc="The smallest model">Searching for the smallest interpretable model</h2>
+<h2 id="search" data-toc="How small?">How small can the predictor be?</h2>
 
-<p>We use two public sets of runs, Marin and StepLaw, with the split of both prior works<sup><a href="#ref2">[2]</a>, <a href="#ref3">[3]</a></sup>. Marin is an open-source project that releases its pretraining runs, code and results<sup><a href="#ref4">[4]</a></sup>, and we select the subset of Marin runs from the optimizer study of Wen et al.<sup><a href="#ref5">[5]</a></sup>. StepLaw is a sweep over learning rate and batch size<sup><a href="#ref6">[6]</a></sup>. Table 1 lists what each set varies. Runs with more than 430M non-embedding parameters form the OOD test set. In the appendix we run the same experiments on three more public sets of runs, inspired by SLDBench v2<sup><a href="#ref7">[7]</a></sup>.</p>
+<p>A few hundred to a few thousand fitted parameters are enough to match TabPFN v3 on both loss curves (Figure 3). On Marin only the MLP gets there. On StepLaw the RFM and boosted trees also match it. The splines are interpretable term by term, and their best error stays 21% above TabPFN v3 on Marin and 1.8 times above it on StepLaw. The spline section shows which interaction terms the additive model is missing.</p>
+
+<p>We use two public sets of runs, Marin and StepLaw, with the split of both prior works<sup><a href="#ref2">[2]</a>, <a href="#ref3">[3]</a></sup>. Marin is an open-source project that releases its pretraining runs, code and results<sup><a href="#ref4">[4]</a></sup>, and we select the subset of Marin runs from the optimizer study of Wen et al.<sup><a href="#ref5">[5]</a></sup>. StepLaw is a sweep over learning rate and batch size<sup><a href="#ref6">[6]</a></sup>.</p>
+
+<p>Table 1 lists what each set varies, with the ranges as NCPL released them. Runs with more than 430M non-embedding parameters form the OOD test set. In the appendix we run the same experiments on more public sets of runs, inspired by SLDBench v2<sup><a href="#ref7">[7]</a></sup>.</p>
 
 <figure class="table-fig">
   <div class="table-scroll">
@@ -275,6 +279,10 @@ ul.points li { margin-bottom: 0.6rem; }
   <div class="plot tall" id="fig-students"></div>
   <figcaption><b>Figure 3. Small models with a few hundred to a few thousand parameters reach the error of TabPFN v3 on both loss curves and come within 0.2 points of it on downstream accuracy.</b> OOD MAE against the number of fitted parameters, both on log scale, for each family fitted to the measured values (MLPs and RFMs averaged over two or three training seeds, with the seed range as a whisker). The squares are TabPFN checkpoints and the dashed line is TabPFN v3. On the loss, the dotted red line is a parametric baseline that uses no config input besides model size and tokens, and the dash-dot line is NCPL's fine-tuned Qwen3-1.7B as reported. On accuracy, the error is over the held-out DataDecide groups, and the dash-dot line is the TabPFN error reported by Meta Models. The arrow points where the search should go.</figcaption>
 </figure>
+
+<h2 id="norms" data-toc="Norms and accuracy">Norms and downstream accuracy</h2>
+
+<p>Every family except the splines fits the parameter and gradient norms better than TabPFN v3, and on downstream accuracy the small models come within 0.2 points of it (Figures 3 and 4).</p>
 
 <p>Meta Models also predicts the parameter and gradient norms of the Marin runs, and downstream accuracy: the average over ten OLMES benchmarks of the 750M and 1B DataDecide models, predicted from evaluations of smaller models<sup><a href="#ref3">[3]</a></sup>. We fit the small model families in the same setups. For the loss, our small models set any input beyond the training range to the edge of that range, which is safe because the scaling law already carries model size. Accuracy has no such law, so this made every larger model look like the largest training model. We found this from the held-out results, and for accuracy we let the MLP and the RFM read the true model size.</p>
 
